@@ -443,6 +443,10 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -524,7 +528,7 @@ def slots(data):
     records = {}
     for name, slot in SLOTS.items():
         rows = rela.get(slot)
-        check(rows, f'slot {name} {slot:#x} has no relocation')
+        check(bool(rows), f'slot {name} {slot:#x} has no relocation')
         typ, add = rows[0]
         records[name] = {'slot': hex(slot), 'type': typ,
                          'target': hex(add) if typ == 8 else None}
